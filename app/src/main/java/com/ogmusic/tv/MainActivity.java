@@ -17,6 +17,12 @@ public class MainActivity extends Activity {
     private static final String URL = "https://og-music-tv-v50.vercel.app/?teste";
     private WebView web;
 
+    // O WebView da TV informa uma largura errada ao site e tudo fica ampliado. Usa a largura visivel.
+    private static final String AJUSTE_TELA = "(function(){var d=document.documentElement;"
+        + "Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return Math.min(d.clientWidth,screen.width)}});"
+        + "Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return Math.min(d.clientHeight,screen.height)}});"
+        + "window.dispatchEvent(new Event('resize'));})()";
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -29,6 +35,11 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript(AJUSTE_TELA, null);
+            }
+
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) Toast.makeText(MainActivity.this, "Sem internet. Feche e abra de novo.", Toast.LENGTH_LONG).show();
